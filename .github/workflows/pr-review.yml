@@ -17,15 +17,19 @@ jobs:
         with:
           fetch-depth: 0
           
+      - name: Debug Secrets
+        run: |
+          if [ -z "${{ secrets.AWS_ACCESS_KEY_ID }}" ]; then
+            echo "🚨 THE SECRET IS EMPTY. GitHub is not passing it to the workflow."
+            exit 1
+          else
+            echo "✅ The secret is loaded properly."
+          fi
+          
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.aws_access_key_id }}
-          aws-secret-access-key: ${{ secrets.aws_secret_access_key }}
-          aws-session-token: ${{ secrets.aws_session_token }}
-          aws-region: us-east-1 
-          
-      - name: Run Bedrock PR Reviewer
-        uses: tmokmss/bedrock-pr-reviewer@main
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: us-east-1
